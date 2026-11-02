@@ -160,3 +160,33 @@ it('lista los cortes con filtros por fecha y tienda', function () {
         ->assertJsonPath('total', 1)
         ->assertJsonPath('data.0.fecha_corte', '2026-10-06');
 });
+
+it('permite a la aplicacion enviar la plaza y la fecha de registro del corte', function () {
+    $this->withHeader('X-API-Key', 'test-app-key')
+        ->postJson('/api/cortes', cortePayload([
+            'plaza' => 'MANZA',
+            'fecha_registro' => '2026-10-06 22:30:00',
+        ]))
+        ->assertCreated()
+        ->assertJsonPath('corte.plaza', 'MANZA');
+
+    $corte = XcorteApi::query()->first();
+
+    expect($corte->plaza)->toBe('MANZA')
+        ->and($corte->fecha_registro->format('Y-m-d H:i:s'))->toBe('2026-10-06 22:30:00');
+});
+
+it('acepta plaza y fecha de registro en el lote', function () {
+    $response = $this->withHeader('X-API-Key', 'test-app-key')
+        ->postJson('/api/cortes/lote', [
+            'cortes' => [
+                cortePayload(['clave_tienda' => 'A1', 'plaza' => 'VALLA', 'fecha_registro' => '2026-10-06 08:00:00']),
+                cortePayload(['clave_tienda' => 'A2', 'plaza' => 'VALLA', 'fecha_registro' => '2026-10-06 09:00:00']),
+            ],
+        ]);
+
+    $response->assertCreated()
+        ->assertJsonPath('created_count', 2);
+
+    expect(XcorteApi::query()->where('plaza', 'VALLA')->count())->toBe(2);
+});

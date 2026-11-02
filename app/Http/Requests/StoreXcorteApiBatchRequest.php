@@ -31,6 +31,8 @@ class StoreXcorteApiBatchRequest extends FormRequest
             'cortes.*.clave_tienda' => 'required|string|max:50',
             'cortes.*.monto_contado' => 'required|numeric|min:0',
             'cortes.*.monto_credito' => 'required|numeric|min:0',
+            'cortes.*.plaza' => 'nullable|string|max:50',
+            'cortes.*.fecha_registro' => 'nullable|date',
         ];
     }
 
@@ -54,6 +56,9 @@ class StoreXcorteApiBatchRequest extends FormRequest
             'cortes.*.monto_credito.required' => 'El campo monto_credito es obligatorio.',
             'cortes.*.monto_credito.numeric' => 'El campo monto_credito debe ser numérico.',
             'cortes.*.monto_credito.min' => 'El campo monto_credito no puede ser negativo.',
+            'cortes.*.plaza.string' => 'El campo plaza debe ser texto.',
+            'cortes.*.plaza.max' => 'El campo plaza no debe exceder 50 caracteres.',
+            'cortes.*.fecha_registro.date' => 'El campo fecha_registro debe ser una fecha válida.',
         ];
     }
 }

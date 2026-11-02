@@ -138,15 +138,25 @@ class XcorteApiController extends Controller
         $values = [
             'monto_contado' => $data['monto_contado'],
             'monto_credito' => $data['monto_credito'],
-            'fecha_registro' => now(),
+            'fecha_registro' => $data['fecha_registro'] ?? now(),
         ];
+
+        $plaza = isset($data['plaza']) ? trim((string) $data['plaza']) : null;
+
+        if ($plaza !== null && $plaza !== '') {
+            $values['plaza'] = $plaza;
+        }
 
         if ($origen === 'agente') {
             $computer = Computer::query()
                 ->where('short_key', strtoupper((string) $data['clave_tienda']))
                 ->first();
 
-            $values['plaza'] = $computer?->plaza;
+            // Si el agente no envió plaza, se deriva del equipo.
+            if (! array_key_exists('plaza', $values)) {
+                $values['plaza'] = $computer?->plaza;
+            }
+
             $values['computer_id'] = $computer?->id;
         }
 
