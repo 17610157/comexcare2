@@ -104,6 +104,30 @@
     .agent-row .mini-stat { flex: 1 1 90px; }
     .agent-badge { font-size: .72rem; color: #94a3b8; white-space: nowrap; }
 
+    /* ===== Detalle de flota por tipo ===== */
+    .fleet-detail { margin-top:8px; flex:0 0 auto; }
+    .fleet-detail-head {
+        display:flex; align-items:center; justify-content:space-between; gap:8px;
+        font-size:.64rem; text-transform:uppercase; letter-spacing:.06em;
+        color:#7c8db5; font-weight:700; margin-bottom:4px;
+    }
+    .fleet-detail-head span:last-child {
+        text-transform:none; letter-spacing:0; color:#94a3b8; font-weight:600;
+    }
+    .fleet-type-tbl { width:100%; border-collapse:separate; border-spacing:0 2px; font-size:.68rem; }
+    .fleet-type-tbl th {
+        color:#64748b; font-size:.6rem; text-transform:uppercase; letter-spacing:.05em;
+        padding:2px 6px; text-align:right; font-weight:600;
+    }
+    .fleet-type-tbl th:first-child, .fleet-type-tbl td:first-child { text-align:left; }
+    .fleet-type-tbl td { padding:3px 6px; color:#cbd5e1; background:rgba(148,163,184,.04); text-align:right; font-variant-numeric:tabular-nums; }
+    .fleet-type-tbl tr:hover td { background:rgba(96,165,250,.06); }
+    .fleet-type-tbl .on { color:#34d399; font-weight:700; }
+    .fleet-type-tbl .off { color:#f87171; font-weight:700; }
+    .fleet-type-tbl tfoot td { background:rgba(59,130,246,.08); color:#e2e8f0; font-weight:800; }
+    .fleet-bar { width:42px; height:4px; border-radius:3px; background:#1e293b; overflow:hidden; display:inline-block; vertical-align:middle; margin-left:5px; }
+    .fleet-bar > i { display:block; height:100%; border-radius:3px; background:#34d399; }
+
     /* ===== Mini-stats ===== */
     .stat-strip { display: grid; gap: 8px; }
     .mini-stat {
@@ -184,6 +208,55 @@
     .plaza-bar-wrap { width:54px; }
     .plaza-bar { height:5px; border-radius:3px; background:#1e293b; overflow:hidden; }
     .plaza-bar-fill { height:100%; border-radius:3px; transition:width .3s ease; }
+
+    /* ===== Versiones PVSI: gráfica + agentes ===== */
+    .pvsi-layout { display:flex; gap:10px; flex:1 1 auto; min-height:0; }
+    .pvsi-chart { position:relative; flex:0 0 38%; min-width:0; }
+    .pvsi-chart > canvas { position:absolute; inset:0; width:100% !important; height:100% !important; }
+    .pvsi-agents { flex:1 1 auto; min-width:0; overflow:auto; }
+    .pvsi-empty { font-size:.72rem; color:#64748b; padding:8px 2px; }
+    .pvsi-ver { margin-bottom:8px; }
+    .pvsi-ver-head {
+        display:flex; align-items:center; justify-content:space-between; gap:6px;
+        font-size:.7rem; font-weight:700; color:#93c5fd;
+        background:rgba(59,130,246,.1); border:1px solid rgba(59,130,246,.2);
+        border-radius:7px; padding:4px 8px; margin-bottom:3px;
+        cursor:pointer; user-select:none;
+    }
+    .pvsi-ver-head:hover { background:rgba(59,130,246,.2); color:#bfdbfe; }
+    .pvsi-ver-head span:last-child { color:#cbd5e1; font-variant-numeric:tabular-nums; }
+    .pvsi-filter-note {
+        display:flex; align-items:center; gap:6px; flex-wrap:wrap;
+        font-size:.66rem; color:#cbd5e1;
+        background:rgba(139,92,246,.1); border:1px solid rgba(139,92,246,.25);
+        border-radius:7px; padding:4px 7px; margin-bottom:7px;
+    }
+    .pvsi-filter-note b { color:#c4b5fd; }
+    .pvsi-clear {
+        margin-left:auto; background:transparent; border:1px solid rgba(148,163,184,.3);
+        color:#94a3b8; border-radius:5px; font-size:.62rem; padding:1px 6px; cursor:pointer;
+    }
+    .pvsi-clear:hover { color:#fff; border-color:#60a5fa; }
+    .pvsi-agent {
+        display:flex; align-items:center; gap:6px;
+        padding:3px 7px; font-size:.7rem; color:#cbd5e1;
+        border-radius:6px; background:rgba(148,163,184,.04);
+        margin-bottom:2px;
+    }
+    .pvsi-agent:hover { background:rgba(96,165,250,.08); }
+    .pvsi-agent .k { color:#fbbf24; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:.66rem; font-weight:700; flex:0 0 auto; }
+    .pvsi-agent .n { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .pvsi-agent .p { color:#64748b; font-size:.62rem; flex:0 0 auto; }
+    .pvsi-tipo {
+        flex:0 0 auto; font-size:.58rem; font-weight:800; text-transform:uppercase;
+        letter-spacing:.04em; padding:1px 5px; border-radius:4px;
+        border:1px solid currentColor; line-height:1.2;
+    }
+    .pvsi-tipo.t-tienda { color:#60a5fa; background:rgba(96,165,250,.1); }
+    .pvsi-tipo.t-almacen { color:#fbbf24; background:rgba(251,191,36,.1); }
+    .pvsi-tipo.t-vendedor { color:#34d399; background:rgba(52,211,153,.1); }
+    .pvsi-tipo.t-especial { color:#c4b5fd; background:rgba(167,139,250,.1); }
+    .pvsi-tipo.t-otro { color:#94a3b8; background:rgba(148,163,184,.1); }
 
     /* ===== Card Reporte de Precios ===== */
     .dbf-big { font-size:1.9rem; font-weight:800; line-height:1; }
@@ -430,6 +503,7 @@
                 </div>
                 <div class="agent-badge">Versión <span id="agent-active-version" class="badge badge-success">—</span></div>
             </div>
+            <div class="fleet-detail" id="fleet-detail"></div>
         </div>
     </div>
 
@@ -486,7 +560,10 @@
             <div class="card-tools"><i class="fas fa-expand-arrows-alt resize-btn" title="Cambiar tamaño"></i></div>
         </div>
         <div class="card-body d-flex flex-column">
-            <div class="chart-fill"><canvas id="chart-pvsi"></canvas></div>
+            <div class="pvsi-layout">
+                <div class="pvsi-chart"><canvas id="chart-pvsi"></canvas></div>
+                <div class="pvsi-agents" id="pvsi-agents"><div class="pvsi-empty">Cargando agentes…</div></div>
+            </div>
         </div>
     </div>
 
@@ -773,6 +850,7 @@
 
     var charts = {};
     var lastData = null;
+    var pvsiSelectedVersions = [];
 
     function applyChartDefaults() {
         if (typeof window.Chart === 'undefined') return;
@@ -789,6 +867,7 @@
     }
 
     function renderCharts(data) {
+        updatePvsiAgents((data.computers || {}).pvsi_versions || []);
         if (typeof window.Chart !== 'undefined') {
             applyChartDefaults();
             try {
@@ -801,7 +880,94 @@
         }
     }
 
-    function updateDoughnut(canvasId, labels, values, colors) {
+    function pvsiTipoMeta(tipo) {
+        var t = String(tipo || '').toLowerCase().trim();
+        if (t === 'almacen' || t === 'almacenes') return ['Almacén', 't-almacen'];
+        if (t === 'vendedor' || t === 'vendedores') return ['Vendedor', 't-vendedor'];
+        if (t === 'tienda' || t === 'tiendas') return ['Tienda', 't-tienda'];
+        if (t === 'especial' || t === 'especiales') return ['Especial', 't-especial'];
+        return [t || 'Sin tipo', 't-otro'];
+    }
+
+    function pvsiVersionKey(version) {
+        return String(version == null ? '' : version);
+    }
+
+    function pvsiIsSelected(version) {
+        var key = pvsiVersionKey(version);
+        return pvsiSelectedVersions.some(function (v) { return pvsiVersionKey(v) === key; });
+    }
+
+    function togglePvsiVersion(version) {
+        var key = pvsiVersionKey(version);
+        var idx = pvsiSelectedVersions.findIndex(function (v) { return pvsiVersionKey(v) === key; });
+        if (idx >= 0) pvsiSelectedVersions.splice(idx, 1);
+        else pvsiSelectedVersions.push(key);
+
+        var versions = (lastData && lastData.computers && lastData.computers.pvsi_versions) || [];
+        updatePvsiAgents(versions);
+        updateVersionChart('chart-pvsi', versions);
+    }
+
+    function updatePvsiAgents(versions) {
+        var el = document.getElementById('pvsi-agents');
+        if (!el) return;
+        if (!versions.length) {
+            el.innerHTML = '<div class="pvsi-empty">Sin agentes con versión PVSI registrada.</div>';
+            return;
+        }
+
+        // Quitar selecciones que ya no existen en los datos actuales.
+        pvsiSelectedVersions = pvsiSelectedVersions.filter(function (sel) {
+            return versions.some(function (v) { return pvsiVersionKey(v.version) === pvsiVersionKey(sel); });
+        });
+
+        var shown = versions.filter(function (v) { return !pvsiIsSelected(v.version); });
+
+        var html = '';
+        if (pvsiSelectedVersions.length) {
+            html += '<div class="pvsi-filter-note">Ocultando ' + (pvsiSelectedVersions.length === 1 ? 'versión' : 'versiones')
+                + ' <b>' + pvsiSelectedVersions.map(function (v) { return esc(v); }).join(', ') + '</b>'
+                + '<button type="button" class="pvsi-clear" data-pvsi-clear="1">Ver todas</button></div>';
+        }
+        if (!shown.length) {
+            html += '<div class="pvsi-empty">No hay otras versiones para mostrar.</div>';
+        }
+        shown.forEach(function (v) {
+            html += '<div class="pvsi-ver">'
+                + '<div class="pvsi-ver-head" data-pvsi-version="' + esc(v.version) + '" title="Clic para seleccionar/deseleccionar esta versión">'
+                + '<span>Versión ' + esc(v.version) + '</span><span>' + fmtNum(v.total) + ' agente(s)</span></div>';
+            (v.agents || []).forEach(function (a) {
+                var tipo = pvsiTipoMeta(a.tipo);
+                html += '<div class="pvsi-agent" title="' + esc((a.clave || '') + ' — ' + (a.nombre || '') + ' — ' + tipo[0]) + '">'
+                    + '<span class="k">' + esc(a.clave || '—') + '</span>'
+                    + '<span class="n">' + esc(a.nombre || '—') + '</span>'
+                    + '<span class="pvsi-tipo ' + tipo[1] + '">' + esc(tipo[0]) + '</span>'
+                    + (a.plaza ? '<span class="p">' + esc(a.plaza) + '</span>' : '')
+                    + '</div>';
+            });
+            html += '</div>';
+        });
+        el.innerHTML = html;
+    }
+
+    document.addEventListener('click', function (e) {
+        var clear = e.target.closest && e.target.closest('[data-pvsi-clear]');
+        if (clear) {
+            e.preventDefault();
+            pvsiSelectedVersions = [];
+            var versions = (lastData && lastData.computers && lastData.computers.pvsi_versions) || [];
+            updatePvsiAgents(versions);
+            updateVersionChart('chart-pvsi', versions);
+            return;
+        }
+        var head = e.target.closest && e.target.closest('[data-pvsi-version]');
+        if (head) {
+            togglePvsiVersion(head.getAttribute('data-pvsi-version'));
+        }
+    });
+
+    function updateDoughnut(canvasId, labels, values, colors, onClick, legendOnClick) {
         var el = document.getElementById(canvasId);
         if (!el) return;
         if (charts[canvasId]) {
@@ -809,20 +975,25 @@
             c.data.labels = labels;
             c.data.datasets[0].data = values;
             c.data.datasets[0].backgroundColor = colors;
+            if (onClick) c.options.onClick = onClick;
+            if (legendOnClick) c.options.plugins.legend.onClick = legendOnClick;
             c.update();
             return;
         }
+        var options = {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: {
+                legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 }, usePointStyle: true } }
+            }
+        };
+        if (onClick) options.onClick = onClick;
+        if (legendOnClick) options.plugins.legend.onClick = legendOnClick;
         charts[canvasId] = new Chart(el.getContext('2d'), {
             type: 'doughnut',
             data: { labels: labels, datasets: [{ data: values, backgroundColor: colors, borderWidth: 1, borderColor: '#0b1220' }] },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                cutout: '62%',
-                plugins: {
-                    legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 }, usePointStyle: true } }
-                }
-            }
+            options: options
         });
     }
 
@@ -869,8 +1040,26 @@
         var items = topN(list, 8);
         var labels = items.map(function (v) { return v.version; });
         var values = items.map(function (v) { return v.total; });
-        var colors = ['#3b82f6', '#06b6d4', '#10b981', '#f59e0b', '#ef4444', '#64748b', '#8b5cf6', '#ec4899'];
-        updateDoughnut(canvasId, labels, values, colors.slice(0, values.length));
+        var base = ['#3b82f6', '#06b6d4', '#10b981', '#f59e0b', '#ef4444', '#64748b', '#8b5cf6', '#ec4899'];
+        var colors = base.slice(0, values.length).map(function (color, i) {
+            if (pvsiIsSelected(items[i].version)) return '#8b5cf6';
+            if (pvsiSelectedVersions.length) return 'rgba(148,163,184,.25)';
+            return color;
+        });
+
+        var selectIndex = function (idx) {
+            var item = items[idx];
+            if (!item || item.version === 'Otras') return;
+            togglePvsiVersion(item.version);
+        };
+        var onClick = function (evt, elements) {
+            if (elements && elements.length) selectIndex(elements[0].index);
+        };
+        var legendOnClick = function (e, item) {
+            selectIndex(item.index);
+        };
+
+        updateDoughnut(canvasId, labels, values, colors, onClick, legendOnClick);
     }
 
     function statusData(byStatus, order) {
@@ -925,6 +1114,45 @@
         setNum('kpi-sys-syncs', (sys.report_syncs || []).length);
     }
 
+    function updateFleetDetail(c) {
+        var el = document.getElementById('fleet-detail');
+        if (!el) return;
+        var power = c.power || {};
+        var types = c.by_type || [];
+        var on = power.encendidos != null ? power.encendidos : (c.online || 0);
+        var off = power.apagados != null ? power.apagados : (c.offline || 0);
+
+        var html = '<div class="fleet-detail-head"><span>Detalle por tipo de agente</span><span>'
+            + 'Prendidos <b class="on">' + fmtNum(on) + '</b> · Apagados <b class="off">' + fmtNum(off) + '</b>'
+            + (power.actualizando ? ' · Actualizando ' + fmtNum(power.actualizando) : '')
+            + '</span></div>';
+
+        if (!types.length) {
+            el.innerHTML = html + '<div class="pvsi-empty">Sin tipos de agente registrados.</div>';
+            return;
+        }
+
+        html += '<table class="fleet-type-tbl"><thead><tr>'
+            + '<th>Tipo</th><th>Prendidos</th><th>Apagados</th><th>Total</th><th>%</th>'
+            + '</tr></thead><tbody>';
+        types.forEach(function (t) {
+            var pct = Number(t.porcentaje || 0);
+            html += '<tr>'
+                + '<td>' + esc(t.label) + '</td>'
+                + '<td class="on">' + fmtNum(t.encendidos) + '</td>'
+                + '<td class="off">' + fmtNum(t.apagados) + '</td>'
+                + '<td>' + fmtNum(t.total) + '</td>'
+                + '<td>' + pct.toFixed(1) + '%<span class="fleet-bar"><i style="width:' + Math.max(0, Math.min(100, pct)) + '%"></i></span></td>'
+                + '</tr>';
+        });
+        html += '</tbody><tfoot><tr>'
+            + '<td>Total</td><td class="on">' + fmtNum(on) + '</td><td class="off">' + fmtNum(off) + '</td>'
+            + '<td>' + fmtNum(c.total || 0) + '</td>'
+            + '<td>' + Number(c.online_percentage || 0).toFixed(0) + '%</td>'
+            + '</tr></tfoot></table>';
+        el.innerHTML = html;
+    }
+
     function renderStats(data) {
         lastData = data;
         var c = data.computers || {};
@@ -937,6 +1165,7 @@
         setNum('kpi-computers-offline', c.offline);
         setNum('kpi-computers-total', c.total);
         setPct('kpi-computers-pct', c.online_percentage || 0, 0);
+        updateFleetDetail(c);
 
         renderCharts(data);
         updateOnlineSparkline(c.online_percentage || 0);

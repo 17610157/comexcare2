@@ -84,6 +84,57 @@ class DashboardStatsService
             ->values()
             ->all();
 
+        // Detalle de estado: prendido = last_seen reciente; apagado = sin señal en la ventana.
+        $powerRow = $query()
+            ->selectRaw('COUNT(*) as total')
+            ->selectRaw('SUM(CASE WHEN last_seen >= ? THEN 1 ELSE 0 END) as encendidos', [$threshold])
+            ->selectRaw('SUM(CASE WHEN last_seen < ? OR last_seen IS NULL THEN 1 ELSE 0 END) as apagados', [$threshold])
+            ->selectRaw('SUM(CASE WHEN last_seen >= ? AND status = ? THEN 1 ELSE 0 END) as actualizando', [$threshold, 'updating'])
+            ->first();
+
+        $power = [
+            'encendidos' => (int) ($powerRow->encendidos ?? 0),
+            'apagados' => (int) ($powerRow->apagados ?? 0),
+            'actualizando' => (int) ($powerRow->actualizando ?? 0),
+        ];
+
+        $typeLabels = [
+            'tienda' => 'Tienda',
+            'almacen' => 'Almacén',
+            'almacenes' => 'Almacén',
+            'vendedor' => 'Vendedor',
+            'vendedores' => 'Vendedor',
+            'especial' => 'Especial',
+            'especiales' => 'Especial',
+        ];
+        $typeOrder = ['tienda', 'almacen', 'vendedor', 'especial'];
+
+        $byTypeRows = $query()
+            ->leftJoin('groups', 'groups.id', '=', 'computers.group_id')
+            ->select('groups.type')
+            ->selectRaw('COUNT(*) as total')
+            ->selectRaw('SUM(CASE WHEN computers.last_seen >= ? THEN 1 ELSE 0 END) as encendidos', [$threshold])
+            ->selectRaw('SUM(CASE WHEN computers.last_seen < ? OR computers.last_seen IS NULL THEN 1 ELSE 0 END) as apagados', [$threshold])
+            ->groupBy('groups.type')
+            ->get();
+
+        $byType = $byTypeRows
+            ->map(fn ($r) => [
+                'tipo' => $r->type,
+                'label' => $typeLabels[strtolower(trim((string) $r->type))] ?? (trim((string) $r->type) !== '' ? ucfirst((string) $r->type) : 'Sin tipo'),
+                'total' => (int) $r->total,
+                'encendidos' => (int) $r->encendidos,
+                'apagados' => (int) $r->apagados,
+                'porcentaje' => $r->total > 0 ? round(((int) $r->encendidos / (int) $r->total) * 100, 1) : 0,
+            ])
+            ->sortBy(function ($r) use ($typeOrder) {
+                $key = strtolower(trim((string) $r['tipo']));
+                $idx = array_search($key, $typeOrder, true);
+                return $idx === false ? 99 : $idx;
+            })
+            ->values()
+            ->all();
+
         $versions = function (string $column) use ($query) {
             return $query()
                 ->whereNotNull($column)
@@ -98,14 +149,41 @@ class DashboardStatsService
                 ->all();
         };
 
+        $pvsiVersionRows = $query()
+            ->with('group')
+            ->whereNotNull('pvsi_version')
+            ->where('pvsi_version', '!=', '')
+            ->orderBy('pvsi_version')
+            ->orderBy('nombre_instalacion')
+            ->get(['id', 'pvsi_version', 'short_key', 'nombre_instalacion', 'computer_name', 'plaza', 'group_id']);
+
+        $pvsiVersions = $pvsiVersionRows
+            ->groupBy('pvsi_version')
+            ->map(fn ($rows, $version) => [
+                'version' => $version,
+                'total' => $rows->count(),
+                'agents' => $rows->map(fn ($r) => [
+                    'id' => (int) $r->id,
+                    'clave' => $r->short_key,
+                    'nombre' => $r->nombre_instalacion ?: $r->computer_name,
+                    'plaza' => $r->plaza,
+                    'tipo' => $r->group->type ?? null,
+                ])->values()->all(),
+            ])
+            ->sortByDesc('total')
+            ->values()
+            ->all();
+
         return [
             'total' => $total,
             'online' => $online,
             'offline' => $offline,
             'online_percentage' => $total > 0 ? round(($online / $total) * 100, 1) : 0,
+            'power' => $power,
+            'by_type' => $byType,
             'by_plaza' => $byPlaza,
             'agent_versions' => $versions('agent_version'),
-            'pvsi_versions' => $versions('pvsi_version'),
+            'pvsi_versions' => $pvsiVersions,
         ];
     }
 

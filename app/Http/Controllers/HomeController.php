@@ -244,13 +244,18 @@ class HomeController extends Controller
 
     public function dbfOverview(): JsonResponse
     {
+        // Debe mantenerse alineado con ReporteDbfFilesEspecificosController::SPECIFIC_FILES
         $specificFiles = [
-            'ARCERO.DBF', 'CABLISTA.DBF', 'CLIECATP.DBF', 'LISTA.DBF',
-            'OFERTAS.DBF', 'PCOMB.DBF', 'PDCOMB.DBF', 'PROMARTS.DBF',
+            'ARCERO.DBF',
+            'CLIECATP.DBF',
+            'LISTA.DBF',
+            'OFERTAS.DBF',
+            'PCOMB.DBF',
+            'PDCOMB.DBF',
+            'PROMARTS.DBF',
         ];
         $fileToService = [
             'LISTA.DBF' => ['servicio' => 'lista', 'config_col' => 'li'],
-            'CABLISTA.DBF' => ['servicio' => 'lista', 'config_col' => 'li'],
             'OFERTAS.DBF' => ['servicio' => 'oferta', 'config_col' => 'of'],
             'PROMARTS.DBF' => ['servicio' => 'promo', 'config_col' => 'pr'],
             'ARCERO.DBF' => ['servicio' => 'promo', 'config_col' => 'pr'],
@@ -259,12 +264,23 @@ class HomeController extends Controller
             'CLIECATP.DBF' => ['servicio' => 'dbf', 'config_col' => 'db'],
         ];
 
+        $allHashes = RbfFileHash::all();
+
         $rbfLookup = [];
-        foreach (RbfFileHash::all() as $r) {
+        foreach ($allHashes as $r) {
             $rbfLookup[strtolower($r->plaza ?? '').'|'.strtoupper($r->hash ?? '').'|'.strtolower($r->name ?? '')] = $r;
         }
 
-        $hashesByPlaza = RbfFileHash::all()->groupBy(fn ($r) => strtolower($r->plaza ?? ''));
+        // Fallback por plaza+nombre (misma lógica que el reporte DBF específico)
+        $rbfByPlazaName = [];
+        foreach ($allHashes as $r) {
+            $key = strtolower($r->plaza ?? '').'|'.strtolower($r->name ?? '');
+            if (! isset($rbfByPlazaName[$key])) {
+                $rbfByPlazaName[$key] = $r;
+            }
+        }
+
+        $hashesByPlaza = $allHashes->groupBy(fn ($r) => strtolower($r->plaza ?? ''));
         $configHashLookup = [];
         foreach (RbfConfigStatus::all()->keyBy(fn ($r) => strtolower($r->pl).'|'.strtolower($r->ca)) as $configKey => $config) {
             $plaza = strtolower($config->pl);
@@ -290,13 +306,12 @@ class HomeController extends Controller
         $globalDesactualizado = 0;
         $plazaStats = [];
 
-        Computer::whereNotNull('plaza')
-            ->where('plaza', '!=', '')
-            ->whereNull('deleted_at')
+        // Mismo alcance que el reporte: todos los equipos (sin filtrar por plaza no nula)
+        Computer::query()
             ->select('id', 'plaza', 'short_key', 'agent_config')
             ->chunk(500, function ($computers) use (
                 &$globalTotal, &$globalMatched, &$globalCambioManual, &$globalDesactualizado,
-                &$plazaStats, $specificFiles, $fileToService, $rbfLookup, $configHashLookup
+                &$plazaStats, $specificFiles, $rbfLookup, $rbfByPlazaName, $configHashLookup
             ) {
                 foreach ($computers as $computer) {
                     $dbfFiles = $computer->agent_config['dbf_files'] ?? [];
@@ -317,6 +332,12 @@ class HomeController extends Controller
                         if (! $rbfRecord) {
                             $hashKey = strtolower($computer->plaza ?? '').'|'.strtoupper(substr($file['hash_md5'] ?? '', -5)).'|'.strtolower($fileName);
                             $rbfRecord = $rbfLookup[$hashKey] ?? null;
+                        }
+
+                        // Fallback: buscar por plaza + nombre (igual que ReporteDbfFilesEspecificosController)
+                        if (! $rbfRecord) {
+                            $plazaNameKey = strtolower($computer->plaza ?? '').'|'.strtolower($fileName);
+                            $rbfRecord = $rbfByPlazaName[$plazaNameKey] ?? null;
                         }
 
                         $localHash = strtoupper(substr($file['hash_md5'] ?? '', -5));
